@@ -1,0 +1,203 @@
+Sure, here are the clear-cut, step-by-step instructions in English to install Zabbix Server along with the complete database configuration:
+
+---
+
+## 🛠️ Step 1: Install Zabbix Repository and Packages
+
+Log in to your **Ubuntu 22.04 LTS** server and run the following commands sequentially:
+
+1. **Update the system packages:**
+```bash
+sudo apt update && sudo apt upgrade -y
+
+```
+
+
+2. **Download the official Zabbix repository configuration package:**
+```bash
+wget https://repo.zabbix.com/zabbix/6.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_6.0-4+ubuntu22.04_all.deb
+
+```
+
+
+3. **Install the downloaded package and refresh your system repository:**
+```bash
+sudo dpkg -i zabbix-release_6.0-4+ubuntu22.04_all.deb
+sudo apt update
+
+```
+
+
+4. **Install Zabbix Server, Frontend, Agent, and MySQL Database Server altogether:**
+```bash
+sudo apt install zabbix-server-mysql zabbix-frontend-php zabbix-apache-conf zabbix-sql-scripts zabbix-agent mysql-server -y
+
+```
+
+
+*(Note: This download process may take 1 to 2 minutes to finish).*
+
+---
+
+## 💾 Step 2: Configure MySQL Database and User
+
+Prepare the backend database for storage by following these commands:
+
+1. **Log in to the MySQL terminal as the root user:**
+```bash
+sudo mysql
+
+```
+
+
+*(Your terminal prompt will change to `mysql>`).*
+2. **Create a new database dedicated for Zabbix:**
+```sql
+create database zabbix character set utf8mb4 collate utf8mb4_bin;
+
+```
+
+
+3. **Create a new database user and set its password:**
+```sql
+create user zabbix@localhost identified by 'password';
+
+```
+
+
+*(Here, the password is set as `'password'`. You can change it if you prefer).*
+4. **Grant all required privileges to the new Zabbix user:**
+```sql
+grant all privileges on zabbix.* to zabbix@localhost;
+flush privileges;
+
+```
+
+
+5. **Bypass the binary logging restriction (Error 1419) by enabling this global variable:**
+```sql
+SET GLOBAL log_bin_trust_function_creators = 1;
+
+```
+
+
+6. **Exit the MySQL prompt:**
+```sql
+quit;
+
+```
+
+
+
+---
+
+## 🚀 Step 3: Import Initial Zabbix Database Schema
+
+Now, import the predefined default tables and schema components into the newly created database by executing the following command in your normal terminal:
+
+```bash
+zcat /usr/share/zabbix-sql-scripts/mysql/server.sql.gz | mysql --default-character-set=utf8mb4 -uzabbix -p zabbix
+
+```
+
+* As soon as you hit enter, it will prompt: **`Enter password:`**.
+
+
+* Type your database password—**`password`**—and press enter. *(The characters will not be visible on the screen while typing)*.
+
+
+* The terminal will pause without showing any output for about **30 to 40 seconds** while importing the data. Once finished, the regular command line prompt will reappear.
+
+
+
+---
+
+## ⚙️ Step 4: Update Zabbix Server Configuration File
+
+Configure Zabbix Server to recognize the database password with these steps:
+
+1. **Open the Zabbix configuration file inside the Nano editor:**
+```bash
+sudo nano /etc/zabbix/zabbix_server.conf
+
+```
+
+
+2. **Locate and modify the database password line:**
+* Scroll down using the down arrow key on your keyboard until you locate the line containing **`# DBPassword=`**.
+
+
+* Remove the `#` symbol to uncomment it and set your password like this:
+
+
+```text
+DBPassword=password
+
+```
+
+
+* 
+**To save changes:** Press **`Ctrl + O`** and hit **`Enter`**.
+
+
+* 
+**To exit the editor:** Press **`Ctrl + X`**.
+
+
+
+
+
+---
+
+## 🔄 Step 5: Start and Enable Zabbix Services
+
+Apply all changes by restarting and enabling the Zabbix components along with the Apache web server:
+
+```bash
+sudo systemctl restart zabbix-server zabbix-agent apache2
+sudo systemctl enable zabbix-server zabbix-agent apache2
+
+```
+
+---
+
+## 🖥️ Step 6: Finalize Setup via Zabbix Frontend Dashboard
+
+1. Open your laptop's web browser (like Chrome) and enter the following URL:
+
+
+```text
+http://<YOUR_VM_PUBLIC_IP>/zabbix
+
+```
+
+
+*(The Zabbix Web Installation Wizard page will open).*
+2. **Complete the Wizard Steps:**
+* 
+**Database Connection:** Provide the database password you created earlier (**`password`**) when prompted.
+
+
+* For the remaining steps, click **`Next step`** and finally click **`Finish`** at the end.
+
+
+
+
+3. **Log in using the Default Credentials:**
+On the main login screen, enter the official initial credentials:
+
+
+* 
+**Username:** `Admin` *(Note: The letter **`A`** must be capital)* 
+
+
+* 
+**Password:** `zabbix` *(All letters are lower-case)* 
+
+
+
+
+
+---
+
+That's it! Your Zabbix Monitoring Dashboard is now fully operational and live. Go ahead and try running these steps on your server. Let me know if you run into any issues during the setup!
