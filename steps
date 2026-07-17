@@ -1,1 +1,39 @@
-
+Step 1:
+sudo apt update && sudo apt upgrade -y
+Step 2:
+wget https://repo.zabbix.com/zabbix/6.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_6.0-4+ubuntu22.04_all.deb
+Step 3:
+sudo dpkg -i zabbix-release_6.0-4+ubuntu22.04_all.deb
+sudo apt update
+Step 4:
+sudo apt install zabbix-server-mysql zabbix-frontend-php zabbix-apache-conf zabbix-sql-scripts zabbix-agent mysql-server -y
+MySql Installation is required for Zabbix:
+MySql Database user and Setup
+Step 1:
+sudo mysql
+2:
+create database zabbix character set utf8mb4 collate utf8mb4_bin;
+3:
+create user zabbix@localhost identified by 'password';
+4:
+grant all privileges on zabbix.* to zabbix@localhost;
+flush privileges;
+5:
+SET GLOBAL log_bin_trust_function_creators = 1;
+6:
+quit; bye
+Zabbix Data Import Process Steps: 
+zcat /usr/share/zabbix-sql-scripts/mysql/server.sql.gz | mysql --default-character-set=utf8mb4 -uzabbix -p zabbix
+#Enter Database password which one you set at setup time
+Zabbix Configuration File Update : 
+sudo nano /etc/zabbix/zabbix_server.conf
+find this line # DBPassword=
+remove # and DBPassword=Enter database password
+# start zabbix service 
+sudo systemctl restart zabbix-server zabbix-agent apache2
+sudo systemctl enable zabbix-server zabbix-agent apache2
+#open broswer and enter below mention details 
+http://VM_Public_IP/zabbix
+#Default Username and Password 
+Username :admin
+Password :zabbix
